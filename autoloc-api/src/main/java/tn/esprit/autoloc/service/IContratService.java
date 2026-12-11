@@ -12,6 +12,10 @@ public interface IContratService {
 
     List<Contrat> findAll();
 
+    List<Contrat> findByClientNomPrenom(String nom, String prenom);
+
+    List<Contrat> findEcheancesDansHeures(long heures);
+
     Contrat update(Long id, Contrat contrat);
 
     void deleteById(Long id);

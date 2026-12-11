@@ -6,6 +6,7 @@ import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IReservationRepository;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -33,6 +34,17 @@ public class ReservationServiceImpl implements IReservationService {
     @Override
     public List<Reservation> findAll() {
         return reservationRepository.findAll();
+    }
+
+    @Override
+    public List<Reservation> findByClientAndVehiculeAndDateFinBetween(
+            Long clientId, Long vehiculeId, LocalDate dateMin, LocalDate dateMax) {
+        if (dateMin.isAfter(dateMax)) {
+            throw new IllegalArgumentException("La date minimale ne peut pas être après la date maximale");
+        }
+        return reservationRepository
+                .findByClient_IdClientAndVehicule_IdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+                        clientId, vehiculeId, dateMin, dateMax);
     }
 
     @Override

@@ -7,12 +7,15 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.mapper.VehiculeMapper;
 import tn.esprit.autoloc.service.IVehiculeService;
 import tn.esprit.autoloc.web.dto.VehiculeDTO;
 
 import java.util.List;
+import java.time.LocalDate;
 
 @Tag(name = "Véhicules", description = "Gestion du parc de véhicules")
 @RestController
@@ -37,6 +40,17 @@ public class VehiculeController {
     @GetMapping
     public List<VehiculeDTO> findAll() {
         return vehiculeMapper.toDtoList(vehiculeService.findAll());
+    }
+
+    @Operation(summary = "Véhicules disponibles dans une ville pour une catégorie et une période")
+    @GetMapping("/disponibles")
+    public List<VehiculeDTO> findDisponiblesPourPeriode(
+            @RequestParam String ville,
+            @RequestParam CategorieVehicule categorie,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        return vehiculeMapper.toDtoList(
+                vehiculeService.findDisponiblesPourPeriode(ville, categorie, dateDebut, dateFin));
     }
 
     @Operation(summary = "Consulter un véhicule")

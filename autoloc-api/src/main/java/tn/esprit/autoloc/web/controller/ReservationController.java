@@ -7,11 +7,13 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.mapper.ReservationMapper;
 import tn.esprit.autoloc.service.IReservationService;
 import tn.esprit.autoloc.web.dto.ReservationDTO;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Tag(name = "Réservations", description = "Gestion des réservations")
@@ -37,6 +39,17 @@ public class ReservationController {
     @GetMapping
     public List<ReservationDTO> findAll() {
         return reservationMapper.toDtoList(reservationService.findAll());
+    }
+
+    @Operation(summary = "Réservations d'un client et véhicule dans une période, triées par date de fin décroissante")
+    @GetMapping("/recherche/client/{clientId}/vehicule/{vehiculeId}/date-fin")
+    public List<ReservationDTO> findByClientAndVehiculeAndDateFinBetween(
+            @PathVariable Long clientId,
+            @PathVariable Long vehiculeId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateMin,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateMax) {
+        return reservationMapper.toDtoList(
+                reservationService.findByClientAndVehiculeAndDateFinBetween(clientId, vehiculeId, dateMin, dateMax));
     }
 
     @Operation(summary = "Consulter une réservation")

@@ -11,7 +11,9 @@ import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.mapper.AgenceMapper;
 import tn.esprit.autoloc.service.IAgenceService;
 import tn.esprit.autoloc.web.dto.AgenceDTO;
+import tn.esprit.autoloc.web.dto.ChiffreAffairesAgenceDTO;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Tag(name = "Agences", description = "Gestion des agences de location")
@@ -37,6 +39,18 @@ public class AgenceController {
     @GetMapping
     public List<AgenceDTO> findAll() {
         return agenceMapper.toDtoList(agenceService.findAll());
+    }
+
+    @Operation(summary = "Agences ayant au moins un contrat supérieur au montant indiqué")
+    @GetMapping("/recherche/contrats/montant-superieur/{montant}")
+    public List<AgenceDTO> findWithContratMontantSuperieur(@PathVariable BigDecimal montant) {
+        return agenceMapper.toDtoList(agenceService.findWithContratMontantSuperieur(montant));
+    }
+
+    @Operation(summary = "Chiffre d'affaires total des contrats par agence")
+    @GetMapping("/statistiques/chiffre-affaires")
+    public List<ChiffreAffairesAgenceDTO> chiffreAffairesParAgence() {
+        return agenceService.chiffreAffairesParAgence();
     }
 
     @Operation(summary = "Consulter une agence")

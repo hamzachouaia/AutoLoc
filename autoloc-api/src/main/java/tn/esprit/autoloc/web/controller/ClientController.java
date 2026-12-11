@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.mapper.ClientMapper;
 import tn.esprit.autoloc.service.IClientService;
 import tn.esprit.autoloc.web.dto.ClientDTO;
+import tn.esprit.autoloc.web.dto.TopClientReservationsDTO;
 
 import java.util.List;
 
@@ -37,6 +38,12 @@ public class ClientController {
     @GetMapping
     public List<ClientDTO> findAll() {
         return clientMapper.toDtoList(clientService.findAll());
+    }
+
+    @Operation(summary = "Top 5 des clients par nombre de réservations")
+    @GetMapping("/statistiques/top-reservations")
+    public List<TopClientReservationsDTO> topClientsParReservations() {
+        return clientService.topClientsParReservations();
     }
 
     @Operation(summary = "Consulter un client")

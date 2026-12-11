@@ -39,6 +39,21 @@ public class ContratController {
         return contratMapper.toDtoList(contratService.findAll());
     }
 
+    @Operation(summary = "Rechercher les contrats d'un client par nom et prénom")
+    @GetMapping("/recherche/client/{nom}/{prenom}")
+    public List<ContratDTO> findByClientNomPrenom(@PathVariable String nom, @PathVariable String prenom) {
+        return contratMapper.toDtoList(contratService.findByClientNomPrenom(nom, prenom));
+    }
+
+    @Operation(
+            summary = "Contrats dont la date de fin de réservation est dans le délai indiqué en heures",
+            description = "La date de fin étant stockée sans heure (LocalDate), elle est interprétée à minuit."
+    )
+    @GetMapping("/echeance/{heures}")
+    public List<ContratDTO> findEcheancesDansHeures(@PathVariable long heures) {
+        return contratMapper.toDtoList(contratService.findEcheancesDansHeures(heures));
+    }
+
     @Operation(summary = "Consulter un contrat")
     @ApiResponse(responseCode = "200", description = "Contrat trouvé")
     @ApiResponse(responseCode = "404", description = "Contrat introuvable")
