@@ -6,7 +6,6 @@ import org.springframework.data.repository.query.Param;
 import tn.esprit.autoloc.domain.Contrat;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 
 public interface IContratRepository extends JpaRepository<Contrat, Long> {
@@ -18,11 +17,10 @@ public interface IContratRepository extends JpaRepository<Contrat, Long> {
     @Query("""
             SELECT c FROM Contrat c
             JOIN c.reservation r
-            WHERE FUNCTION('TIMESTAMP', r.dateFin) > :maintenant
-              AND FUNCTION('TIMESTAMP', r.dateFin) <= :limite
+            WHERE r.dateFin BETWEEN :dateMin AND :dateMax
             ORDER BY r.dateFin ASC
             """)
     List<Contrat> findEcheancesEntre(
-            @Param("maintenant") LocalDateTime maintenant,
-            @Param("limite") LocalDateTime limite);
+            @Param("dateMin") LocalDate dateMin,
+            @Param("dateMax") LocalDate dateMax);
 }

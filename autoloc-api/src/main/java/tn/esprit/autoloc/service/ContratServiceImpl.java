@@ -7,7 +7,9 @@ import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IContratRepository;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 @Service
@@ -48,7 +50,16 @@ public class ContratServiceImpl implements IContratService {
             throw new IllegalArgumentException("Le nombre d'heures doit être strictement positif");
         }
         LocalDateTime maintenant = LocalDateTime.now();
-        return contratRepository.findEcheancesEntre(maintenant, maintenant.plusHours(heures));
+        LocalDateTime limite = maintenant.plusHours(heures);
+        LocalDate dateMin = maintenant.toLocalDate();
+        if (!maintenant.toLocalTime().equals(LocalTime.MIDNIGHT)) {
+            dateMin = dateMin.plusDays(1);
+        }
+        LocalDate dateMax = limite.toLocalDate();
+        if (dateMin.isAfter(dateMax)) {
+            return List.of();
+        }
+        return contratRepository.findEcheancesEntre(dateMin, dateMax);
     }
 
     @Override
